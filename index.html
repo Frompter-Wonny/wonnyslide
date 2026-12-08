@@ -140,6 +140,25 @@ h3{font-size:clamp(1.2rem,2.35cqw,2.1rem);line-height:1.2;letter-spacing:-.035em
 .order-mails .mail-body{padding-top:5px;font-size:clamp(.9rem,1.29cqw,1.13rem)}
 @media(max-width:760px){.order-mails{grid-template-columns:1fr}}
 .mail-reading{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 10px 28px #31101a12}
+@media screen and (prefers-reduced-motion:no-preference){
+ .cover-copy .lede,
+ .section-divider .lede,
+ .schedule,
+ .example-gallery,
+ .consult-demo,
+ .record-flow,
+ .order-mails .mail-reading,
+ .email-demo,
+ .obs-layout,
+ .bottleneck-summary,
+ .handoff{animation:slide-arrival .38s ease-out .12s backwards}
+ .order-mail-updates>.mail-reading{animation-delay:.57s}
+ .order-mail-updates>.mail-reading+.mail-reading{animation-delay:1.02s}
+}
+@keyframes slide-arrival{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
 .mail-toolbar{display:flex;align-items:center;gap:10px;background:var(--soft);padding:clamp(7px,.8cqw,12px) clamp(13px,1.5cqw,22px);color:var(--wine);font-size:clamp(.8rem,1.15cqw,1rem);font-weight:800}
 .mail-message{padding:clamp(13px,1.6cqw,23px) clamp(15px,2.45cqw,35px)}
 .mail-subject{font-size:clamp(1.16rem,2.25cqw,2rem)}
