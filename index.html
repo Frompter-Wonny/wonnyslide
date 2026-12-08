@@ -143,17 +143,19 @@ h3{font-size:clamp(1.2rem,2.35cqw,2.1rem);line-height:1.2;letter-spacing:-.035em
 @media screen and (prefers-reduced-motion:no-preference){
  .cover-copy .lede,
  .section-divider .lede,
- .schedule,
- .example-gallery,
- .consult-demo,
- .record-flow,
- .order-mails .mail-reading,
- .email-demo,
- .obs-layout,
- .bottleneck-summary,
- .handoff{animation:slide-arrival .38s ease-out .12s backwards}
- .order-mail-updates>.mail-reading{animation-delay:.57s}
- .order-mail-updates>.mail-reading+.mail-reading{animation-delay:1.02s}
+ .bottleneck-question,
+ .arrival-sequence > :not(.arrival-sequence){
+  animation:slide-arrival .38s ease-out backwards;
+  animation-delay:calc(.12s + var(--arrival-step,0) * var(--arrival-gap,.18s));
+ }
+ .arrival-sequence > :nth-child(2){--arrival-step:1}
+ .arrival-sequence > :nth-child(3){--arrival-step:2}
+ .arrival-sequence > :nth-child(4){--arrival-step:3}
+ .arrival-sequence > :nth-child(5){--arrival-step:4}
+ .order-mails{--arrival-gap:.45s}
+ .order-mail-updates > .mail-reading{--arrival-step:1}
+ .order-mail-updates > .mail-reading + .mail-reading{--arrival-step:2}
+ .flow-inputs{--arrival-gap:.12s}
 }
 @keyframes slide-arrival{
  from{opacity:0;transform:translateY(12px)}
@@ -345,7 +347,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
 <section class="slide" id="s2" tabindex="-1" aria-labelledby="t2">
  <header class="mast"><span>1주차 : 수업 순서</span><time>18:30–21:30</time></header>
  <div class="content"><h2 id="t2">180분 수업 시간표</h2>
- <div class="schedule">
+ <div class="schedule arrival-sequence">
  <section class="schedule-phase" aria-labelledby="phase-before">
  <h3 id="phase-before"><span class="phase-label">전반부</span>지식공유 세션</h3>
  <ol class="agenda" aria-label="휴식 전 수업 일정">
@@ -390,7 +392,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <div class="content"><h2 id="t5">AI 에이전트에 맡길 일</h2>
   <div class="example-layout">
    <div class="example-copy"><h3>요청부터 결과 확인까지</h3><p>반복해서 처리하는 업무 한 가지를 선택.</p><p>요청에 필요한 정보와 사람이 확인할 결과를 짚기.</p></div>
-   <div class="example-gallery demo-gallery"><section><h3>요청</h3><p>이번 주 회의실 후보 세 곳 비교</p></section><section><h3>결과</h3><p>시간과 수용 인원을 나란히 확인</p></section></div>
+   <div class="example-gallery demo-gallery arrival-sequence"><section><h3>요청</h3><p>이번 주 회의실 후보 세 곳 비교</p></section><section><h3>결과</h3><p>시간과 수용 인원을 나란히 확인</p></section></div>
   </div>
  </div>
  <aside class="notes" hidden><strong>진행 메모</strong>요청과 결과를 차례로 시연.</aside>
@@ -401,7 +403,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <div class="content"><h2 id="t6">공유된 미니앱 사용 범위</h2>
   <div class="example-layout">
    <div class="example-copy"><h3>받는 사람 기준으로 확인</h3><p>링크를 받았을 때 처음 보이는 화면 확인.</p><p>직접 입력할 수 있는지, 권한이나 로그인 조건이 있는지 확인.</p></div>
-   <div class="example-gallery demo-gallery"><section><h3>보기</h3><p>링크를 연 사람이 보는 화면</p></section><section><h3>입력</h3><p>날짜와 인원을 입력하는 화면</p></section></div>
+   <div class="example-gallery demo-gallery arrival-sequence"><section><h3>보기</h3><p>링크를 연 사람이 보는 화면</p></section><section><h3>입력</h3><p>날짜와 인원을 입력하는 화면</p></section></div>
   </div>
  </div>
  <aside class="notes" hidden><strong>진행 메모</strong>실제 화면을 넣을 때는 테스트 계정으로 양쪽 권한을 확인.</aside>
@@ -412,7 +414,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <div class="content"><h2 id="t7">우리 업무에 적용할 장면</h2>
   <div class="example-layout">
    <div class="example-copy"><h3>문의 접수 미니앱 예시</h3><p>고객이 상담을 요청할 때 필요한 정보를 한 화면에서 받는 예시.</p><p>담당자가 회신하기 전에 무엇을 확인해야 하는지 한 가지 선택.</p></div>
-   <div class="example-gallery demo-gallery"><section><h3>고객</h3><p>상담 주제와 희망 시간 입력</p></section><section><h3>담당자</h3><p>접수 내역을 확인해 일정 제안</p></section></div>
+   <div class="example-gallery demo-gallery arrival-sequence"><section><h3>고객</h3><p>상담 주제와 희망 시간 입력</p></section><section><h3>담당자</h3><p>접수 내역을 확인해 일정 제안</p></section></div>
   </div>
  </div>
  <aside class="notes" hidden><strong>진행 메모</strong>참여자가 자신의 업무에서 같은 흐름을 찾도록 질문.</aside>
@@ -432,7 +434,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <div class="content">
   <h2 id="t9"><em>정본 한 장</em>으로 고객 요청 관리</h2>
   <p class="consult-caption">가상 사례: 원두 3kg 주문에 2kg이 추가되고, 배송일이 3일 밀린 상황</p>
-  <div class="consult-demo workflow-compare">
+  <div class="consult-demo workflow-compare arrival-sequence">
    <section class="consult-side" aria-labelledby="obs-before">
     <p class="workflow-label">AS-IS: 구축 전</p>
     <h3 id="obs-before">메일과 메시지에 흩어진 업무 기록</h3>
@@ -462,8 +464,8 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <div class="content">
   <h2 id="t10">원본과 템플릿으로 정본 만들기</h2>
   <p class="consult-caption">옵시디언에서 여는 작업 폴더: 워크숍</p>
-  <div class="record-flow" aria-label="원본을 연결하고 템플릿을 적용해 정본을 만든 뒤 다음 행동으로 이어지는 흐름">
-   <div class="flow-inputs">
+  <div class="record-flow arrival-sequence" aria-label="원본을 연결하고 템플릿을 적용해 정본을 만든 뒤 다음 행동으로 이어지는 흐름">
+   <div class="flow-inputs arrival-sequence">
     <section class="flow-node"><h3>원본</h3><p>고객 메일과 물류 메시지</p><p><strong>정본에 링크로 연결</strong></p></section>
     <section class="flow-node"><h3>템플릿</h3><p>근거, 결정, 다음 행동을 적는 빈 양식</p><p><strong>새 요청마다 삽입</strong></p></section>
    </div>
@@ -481,7 +483,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>18:53–18:57</time></header>
  <div class="content">
   <h2 id="t11">옵시디언 초기 세팅</h2>
-  <div class="record-flow" aria-label="볼트 열기, 폴더 세 개 만들기, 연습 원본 노트 준비">
+  <div class="record-flow arrival-sequence" aria-label="볼트 열기, 폴더 세 개 만들기, 연습 원본 노트 준비">
    <section class="flow-node">
     <h3>1. 볼트 열기</h3>
     <p>처음이면 볼트 관리에서 <strong>‘워크숍’</strong> 새 볼트 만들기.</p>
@@ -511,7 +513,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <div class="content">
   <h2 id="t12">고객 메일을 업무 노트로 바꾸기</h2>
   <div class="mail-exercise">
-   <div class="order-mails" aria-label="날짜순 연습 메일 세 통">
+   <div class="order-mails arrival-sequence" aria-label="날짜순 연습 메일 세 통">
     <article class="mail-reading" id="order-mail-1" aria-labelledby="mail-title-1">
   <div class="mail-toolbar"><time datetime="2026-12-07">12.07</time><span>최초 주문</span></div>
   <div class="mail-message">
@@ -520,7 +522,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
    <div class="mail-body">안녕하세요. 사무실에서 사용할 원두 <strong>3kg</strong>을 주문하려고 합니다.<br>배송은 <strong>12월 14일</strong>로 부탁드립니다.<br><br>감사합니다.<br>김민지 드림</div>
   </div>
  </article>
-    <div class="order-mail-updates"><article class="mail-reading" id="order-mail-2" aria-labelledby="mail-title-2">
+    <div class="order-mail-updates arrival-sequence"><article class="mail-reading" id="order-mail-2" aria-labelledby="mail-title-2">
   <div class="mail-toolbar"><time datetime="2026-12-08">12.08</time><span>수량 변경</span></div>
   <div class="mail-message">
    <h3 class="mail-subject" id="mail-title-2">주문 수량 변경 요청</h3>
@@ -550,7 +552,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:03–19:10</time></header>
  <div class="content">
   <h2 id="t13">초안을 확인하고 옵시디언에 저장</h2>
-  <div class="email-demo">
+  <div class="email-demo arrival-sequence">
    <section class="email-card" aria-labelledby="note-example">
     <h3 id="note-example">업무 노트 초안 예시</h3>
     <pre class="note-preview" id="second"><strong># 원두 증량 요청</strong>
@@ -578,7 +580,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
 </section>
 <section class="slide" id="s14" tabindex="-1" aria-labelledby="t14">
  <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:10–19:20</time></header>
- <div class="content"><h2 id="t14">한 번 만든 양식을 다음 노트에도</h2><div class="obs-layout"><div class="example-copy"><h3>템플릿 만들기</h3><p>설정의 핵심 플러그인에서 템플릿을 켜고 폴더 지정. 새 노트에서 템플릿 삽입.</p><p><a class="resource-link" href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener noreferrer">옵시디언 공식 도움말 ↗</a></p></div><div class="obs-panel"><h3>워크숍 업무 노트 양식</h3><pre id="obs-template">## 원본 링크
+ <div class="content"><h2 id="t14">한 번 만든 양식을 다음 노트에도</h2><div class="obs-layout arrival-sequence"><div class="example-copy"><h3>템플릿 만들기</h3><p>설정의 핵심 플러그인에서 템플릿을 켜고 폴더 지정. 새 노트에서 템플릿 삽입.</p><p><a class="resource-link" href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener noreferrer">옵시디언 공식 도움말 ↗</a></p></div><div class="obs-panel"><h3>워크숍 업무 노트 양식</h3><pre id="obs-template">## 원본 링크
 
 ## 확인한 사실
 
@@ -595,7 +597,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:20–19:35</time></header>
  <div class="content">
   <h2 id="t15">실습 : 원두 증량 요청 정본 만들기</h2>
-  <div class="email-demo">
+  <div class="email-demo arrival-sequence">
    <section class="email-card" aria-labelledby="practice-do">
     <h3 id="practice-do">옵시디언에서 할 일</h3>
     <ol class="practice-steps">
@@ -623,7 +625,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:35–19:45</time></header>
  <div class="content">
   <h2 id="t16">배송일이 바뀌면 정본을 갱신</h2>
-  <div class="record-flow" aria-label="새 물류 메시지 확인, 정본 갱신, 근거를 담은 AI 답변">
+  <div class="record-flow arrival-sequence" aria-label="새 물류 메시지 확인, 정본 갱신, 근거를 담은 AI 답변">
    <section class="flow-node">
     <h3>물류 메시지 확인</h3>
     <p><strong>12월 7일:</strong> 고객이 14일 배송 요청</p>
@@ -680,7 +682,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
 <section class="slide" id="s20" tabindex="-1" aria-labelledby="t20">
  <header class="mast"><span>후반부 1 — 실무 병목 파악</span><time>20:10–20:30</time></header>
  <div class="content"><h2 id="t20">AI 인터뷰로 병목 파악</h2>
-  <div class="obs-layout">
+  <div class="obs-layout arrival-sequence">
    <figure class="thread-example">
     <div class="demo-thread">
      <h3>주문 확인 스레드</h3>
@@ -709,7 +711,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
 <section class="slide" id="s22" tabindex="-1" aria-labelledby="t22">
  <header class="mast"><span>후반부 2 — 병목 해결 세션</span><time>20:30–21:10</time></header>
  <div class="content"><h2 id="t22">답변을 다음 주문의 조치로</h2>
-  <div class="obs-layout">
+  <div class="obs-layout arrival-sequence">
    <div class="example-copy"><h3>같은 대화에서 해결 인터뷰</h3><p>다음 주문에서 누가, 언제, 어떤 기록을 볼지 하나씩 답변.</p><p>봇이 조치를 써주면 같은 주문에 대입해 누락을 알아차릴 시점을 확인.</p></div>
    <div class="obs-panel"><h3>코덱스 또는 헤르메스에 붙여넣기</h3><p id="interview-17">앞에서 확인한 병목을 줄일 조치 하나를 정하도록 인터뷰해줘. 담당자, 확인 시점, 볼 기록, 확인이 안 될 때 할 일을 한 번에 하나씩 질문해. 같은 주문에 대입하면 언제 이상을 알아차릴 수 있을지 함께 점검해. 내가 확인하면 옵시디언에 붙여넣을 마크다운으로 정리해줘. 원본 위치, 확인한 사실, 미확인, 다음 행동과 확인 기준을 포함해줘.</p>
     <div class="action"><button type="button" data-copy="interview-17">해결 인터뷰 요청 복사</button><span class="feedback" role="status"></span></div>
@@ -722,7 +724,7 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
 <section class="slide" id="s23" tabindex="-1" aria-labelledby="t23">
  <header class="mast"><span>후반부 2 — 병목 해결 세션</span><time>21:10–21:30</time></header>
  <div class="content"><h2 id="t23">주문 정본 저장과 인계</h2>
-  <div class="handoff">
+  <div class="handoff arrival-sequence">
    <section class="handoff-card">
     <header><p class="handoff-step">1. 옵시디언에 저장</p><h3>쇼핑몰 주문 정본</h3></header>
     <dl class="handoff-fields">
