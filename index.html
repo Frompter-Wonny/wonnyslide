@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WonnySlide | AI 실무 워크숍</title>
+<style>
+:root{color-scheme:light;--paper:#fbf8f3;--ink:#31101a;--muted:#645052;--wine:#862041;--dark:#6d002a;--edge:#c8aeb9;--line:#e0cfd0;--soft:#f5e8e8;--field:#fffdf9;--frame:#301421;--rail:52px;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--frame);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #b7476a;outline-offset:3px}
+h1,h2,h3,p,dl,dd,blockquote{margin:0}
+main{margin-inline:auto;container-type:inline-size}
+.slide{--gutter:clamp(22px,5.1cqw,76px);position:relative;display:flex;flex-direction:column;padding:clamp(22px,4.1cqw,58px) var(--gutter) clamp(18px,2.1cqw,32px);background:radial-gradient(ellipse at top right,#f7e9e7,transparent 58%),var(--paper)}
+.slide:focus{outline:none}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(.79rem,1.28cqw,1.13rem);font-weight:800;color:var(--wine);line-height:1.2}
+.mast time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.content{flex:1;min-width:0;display:flex;flex-direction:column;padding-top:clamp(8px,1.15cqw,16px);padding-bottom:clamp(14px,1.65cqw,24px)}
+h1,h2{font-weight:850;line-height:1.1;letter-spacing:-.06em}
+h1{font-size:clamp(2.4rem,6.2cqw,5.8rem)}
+h2{font-size:clamp(2rem,4.95cqw,4.45rem);margin-bottom:clamp(14px,2.05cqw,28px)}
+h3{font-size:clamp(1.2rem,2.35cqw,2.1rem);line-height:1.2;letter-spacing:-.035em}
+.lede,.hint{color:var(--muted);font-size:clamp(1rem,1.64cqw,1.46rem);line-height:1.43}
+.lede{margin-top:10px}
+.hint{margin-top:14px}
+.eyebrow{font-weight:850;font-size:clamp(.86rem,1.5cqw,1.3rem);margin-bottom:12px}
+.footer{display:flex;align-items:center;justify-content:space-between;min-height:19px;border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:.76rem;font-weight:700}
+.ci{color:inherit;font-size:clamp(.79rem,1.25cqw,1.12rem);font-weight:850;letter-spacing:.13em;white-space:nowrap}
+.cover,.bridge{background:var(--dark);color:#fff9f5}
+.cover .mast,.bridge .mast,.cover .lede,.bridge .lede{color:#ffdee7}
+.cover .footer,.bridge .footer{border-color:#a95a75;color:#ffdee7}
+.cover .content,.bridge .content{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,4.1cqw,60px)}
+.cover h1 span{color:#ffcada}
+.cover .lede{font-weight:720;margin-top:22px}
+.chat{border-radius:clamp(12px,1.7cqw,24px);overflow:hidden;background:#f3e5e7;color:var(--ink);box-shadow:0 19px 45px #23000e4a}
+.chat-head{display:flex;align-items:center;gap:12px;background:var(--field);padding:clamp(13px,1.5cqw,22px);border-bottom:1px solid var(--line)}
+.chat-head strong{display:block;font-size:clamp(1.12rem,1.9cqw,1.7rem)}
+.chat-head small{display:block;color:var(--muted);font-size:.86rem}
+.chat-messages{display:grid;justify-items:start;gap:12px;padding:clamp(12px,2.1cqw,31px)}
+.chat-messages p{max-width:95%;background:var(--field);padding:10px 14px;border-radius:0 12px 12px;font-size:clamp(1.02rem,1.85cqw,1.62rem);line-height:1.35}
+.chat-messages .chat-reply,.chat-messages .chat-typing{grid-area:2 / 1;justify-self:end;background:var(--wine);color:white;border-radius:12px 0 12px 12px}
+.chat-followup{grid-area:3 / 1}
+.chat-messages .chat-typing{display:none}
+.chat-messages .chat-waiting{display:flex;grid-row:4;align-items:center;gap:5px;min-height:1lh}
+.chat-typing span{width:6px;height:6px;border-radius:50%;background:currentColor}
+@media screen and (prefers-reduced-motion:no-preference){
+ .chat-messages .chat-typing{display:flex;align-items:center;gap:5px;align-self:start;min-height:1lh;animation:chat-typing-out .8s steps(1,end) .25s both}
+ .chat-messages .chat-waiting{animation:chat-reveal .18s ease-out 2.35s both}
+ .chat-typing span{animation:chat-dot .7s ease-in-out infinite}
+ .chat-typing span:nth-child(2){animation-delay:.1s}
+ .chat-typing span:nth-child(3){animation-delay:.2s}
+ .chat-reply{animation:chat-reveal .18s ease-out 1.05s both}
+ .chat-followup{animation:chat-reveal .18s ease-out 1.7s both}
+}
+@keyframes chat-typing-out{0%{visibility:visible}100%{visibility:hidden}}
+@keyframes chat-dot{0%,80%,100%{opacity:.5;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes chat-reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.schedule{display:grid;align-content:center;gap:clamp(14px,1.8cqw,26px);flex:1;padding-block:clamp(12px,1.65cqw,24px)}
+.schedule-phase{--phase-bg:#f4e4e8;--phase-ink:#39121f;--phase-accent:#7b1c3c;display:grid;grid-template-columns:minmax(130px,23%) minmax(0,1fr);align-items:center;gap:clamp(14px,2cqw,30px);padding:clamp(12px,1.65cqw,24px);border-radius:12px;background:var(--phase-bg);color:var(--phase-ink)}
+.schedule-phase:last-child{--phase-bg:#5d1530;--phase-ink:#fff9f5;--phase-accent:#ffd1e0}
+.schedule-phase h3{display:grid;gap:4px;padding-inline-end:clamp(8px,1cqw,15px);font-size:clamp(1.1rem,2cqw,1.8rem);line-height:1.2;font-weight:850}
+.phase-label{color:var(--phase-accent);font-size:clamp(.78rem,1.18cqw,1rem)}
+.agenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) max-content;list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-rows:auto 20px 1fr;row-gap:clamp(4px,.5cqw,8px);min-width:0}
+.agenda time{font-size:clamp(.85rem,1.9cqw,1.65rem);color:var(--phase-accent);font-variant-numeric:tabular-nums;font-weight:850;white-space:nowrap}
+.agenda-marker{position:relative;display:grid;align-items:center}
+.agenda li:not(:last-child) .agenda-marker::before{content:"";position:absolute;inset-inline:0;height:2px;background:var(--phase-accent)}
+.agenda-marker::after{content:"";z-index:1;width:12px;height:12px;border-radius:50%;border:2px solid var(--phase-accent);background:var(--phase-accent)}
+.agenda li:last-child .agenda-marker::after{background:var(--phase-bg)}
+.agenda p{padding-right:clamp(4px,1.55cqw,22px);font-size:clamp(1rem,1.85cqw,1.65rem);font-weight:850;line-height:1.22;letter-spacing:-.045em}
+.agenda li:last-child p{padding-right:0;color:var(--phase-ink);font-size:clamp(.86rem,1.6cqw,1.4rem)}
+.schedule+.lede{padding:14px 0 0;border-top:1px solid var(--line)}
+.consult-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2cqw,28px);flex:1;align-content:center}
+.consult-side{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}
+.consult-side header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:clamp(9px,1.15cqw,17px) clamp(12px,1.6cqw,23px);background:var(--soft)}
+.consult-side:last-child header{background:var(--dark);color:#fff9f5}
+.consult-side h3{font-size:clamp(1.08rem,1.9cqw,1.7rem)}
+.consult-side header span,.consult-caption{font-size:clamp(.79rem,1.18cqw,1.05rem)}
+.consult-side dl,.consult-content{padding:clamp(7px,1.1cqw,16px) clamp(12px,1.6cqw,23px)}
+.consult-side dl div{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;padding-block:clamp(6px,.7cqw,10px);border-bottom:1px solid var(--line)}
+.consult-side dl div:last-child{border:0}
+.consult-side dt,.consult-side dd,.consult-content p{font-size:clamp(.95rem,1.54cqw,1.36rem);line-height:1.36}
+.consult-side dt{color:var(--muted)}
+.consult-side dd{font-weight:800}
+.comparison-slide h2 em{font-style:normal;color:var(--wine)}
+.workflow-compare{align-content:start;padding-top:clamp(12px,2.35cqw,32px)}
+.workflow-compare .consult-side{border:0;border-top:4px solid #cdbdbb;padding:clamp(14px,2.05cqw,29px);box-shadow:0 12px 32px #31101a14}
+.workflow-compare .consult-side:last-child{border-color:var(--wine);background:var(--soft)}
+.workflow-label{font-size:clamp(.84rem,1.45cqw,1.25rem);color:var(--wine);font-weight:850;margin-bottom:clamp(6px,1cqw,14px)}
+.workflow-compare .workflow-steps{padding:0 0 0 1.25em;margin-top:clamp(8px,1.1cqw,16px)}
+.workflow-steps{margin:0;padding:clamp(10px,1.3cqw,19px) clamp(15px,2.1cqw,29px) clamp(10px,1.3cqw,19px) clamp(33px,3.6cqw,50px);font-size:clamp(.96rem,1.6cqw,1.42rem);line-height:1.4}
+.workflow-steps li+li{margin-top:clamp(6px,.8cqw,12px)}
+.record-flow{display:grid;grid-template-columns:minmax(0,1fr) 2.7em minmax(0,1.18fr) 2.7em minmax(0,.9fr);gap:clamp(6px,.85cqw,12px);align-items:center;align-content:center;flex:1;padding-block:14px}
+.flow-inputs{display:grid;gap:clamp(8px,1cqw,15px)}
+.flow-node{min-width:0;padding:clamp(10px,1.4cqw,20px);border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.flow-node h3{font-size:clamp(1.05rem,1.9cqw,1.68rem);margin-bottom:5px}
+.flow-node p{font-size:clamp(.88rem,1.5cqw,1.3rem);line-height:1.38}
+.flow-node p+p{margin-top:7px}
+.flow-node strong{font-weight:850}
+.flow-record{background:var(--dark);color:#fff9f5;border-color:var(--dark)}
+.flow-next{background:var(--soft)}
+.flow-arrow{text-align:center;color:var(--wine);font-size:clamp(1.15rem,2.15cqw,1.9rem);font-weight:850}
+.flow-arrow .down{display:none}
+
+.consult-content p+p{margin-top:clamp(8px,1.1cqw,16px)}
+.consult-check{border-top:1px solid var(--line);margin-top:clamp(8px,1.25cqw,18px);padding-top:clamp(8px,1.1cqw,16px);font-size:clamp(.92rem,1.55cqw,1.36rem);line-height:1.4}
+.consult-check strong{color:var(--wine)}
+.thread-example{margin:0;min-width:0}
+.thread-example figcaption{margin-top:8px;font-size:clamp(.8rem,1.25cqw,1.08rem);line-height:1.42}
+.obs-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(12px,2cqw,28px);align-items:center;flex:1}
+.obs-panel{background:#eee8f6;border:1px solid #cabbd9;border-radius:12px;padding:clamp(14px,2cqw,28px);color:#321d44}
+.obs-panel h3{font-size:clamp(1.08rem,1.8cqw,1.6rem);margin-bottom:8px}
+.obs-panel p,.obs-panel li,.obs-panel pre{font-size:clamp(.94rem,1.55cqw,1.3rem);line-height:1.45}
+.obs-panel pre{white-space:pre-wrap;margin:0}
+.obs-steps{list-style:none;display:grid;gap:8px;padding:0;margin:0}
+.obs-steps li{padding:8px 12px;border-left:3px solid #7447a0;background:#fbf8ff}
+.obs-steps strong{display:block}
+.example-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,3cqw,44px);align-items:center;flex:1;min-height:0}
+.example-copy h3{font-size:clamp(1.15rem,2.4cqw,2rem);margin-bottom:10px}
+.example-copy p{font-size:clamp(.98rem,1.65cqw,1.45rem);line-height:1.55}
+.example-copy p+p{margin-top:12px}
+.demo-gallery section{flex:1;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,2cqw,28px)}
+.demo-gallery p,.demo-thread p{margin-top:10px;font-size:clamp(.96rem,1.6cqw,1.4rem);line-height:1.42}
+.demo-thread{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2cqw,28px)}
+.demo-thread p{padding:10px 12px;background:var(--field);border-radius:8px}
+.demo-thread strong{display:block;margin-bottom:4px;color:var(--wine)}
+.example-gallery{display:flex;justify-content:center;gap:clamp(8px,1.3cqw,18px);align-items:flex-start;background:var(--soft);border-radius:12px;margin:0;padding:clamp(10px,1.4cqw,20px)}
+.resource-link{color:var(--wine);font-size:clamp(.75rem,1.1cqw,.95rem);margin-top:8px;text-underline-offset:3px}
+.mail-exercise{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.1cqw,16px);padding-bottom:clamp(8px,1.2cqw,18px)}
+.order-mails{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.21fr);gap:clamp(10px,1.35cqw,18px)}
+.order-mail-updates{display:grid;gap:clamp(7px,.8cqw,12px)}
+.order-mails .mail-message{padding:clamp(7px,.85cqw,13px) clamp(10px,1.3cqw,19px)}
+.order-mails .mail-toolbar{justify-content:space-between;padding-block:5px;font-variant-numeric:tabular-nums}
+.order-mails .mail-subject{font-size:clamp(1rem,1.65cqw,1.45rem)}
+.order-mails .mail-sender{margin-block:3px 5px;font-size:clamp(.78rem,1.05cqw,.94rem)}
+.order-mails .mail-body{padding-top:5px;font-size:clamp(.9rem,1.29cqw,1.13rem)}
+@media(max-width:760px){.order-mails{grid-template-columns:1fr}}
+.mail-reading{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 10px 28px #31101a12}
+.mail-toolbar{display:flex;align-items:center;gap:10px;background:var(--soft);padding:clamp(7px,.8cqw,12px) clamp(13px,1.5cqw,22px);color:var(--wine);font-size:clamp(.8rem,1.15cqw,1rem);font-weight:800}
+.mail-message{padding:clamp(13px,1.6cqw,23px) clamp(15px,2.45cqw,35px)}
+.mail-subject{font-size:clamp(1.16rem,2.25cqw,2rem)}
+.mail-sender{font-size:clamp(.83rem,1.23cqw,1.08rem);line-height:1.4}
+.mail-sender small{color:var(--muted)}
+.mail-body{border-top:1px solid var(--line);padding-top:clamp(8px,1.1cqw,16px);font-size:clamp(.98rem,1.56cqw,1.35rem);line-height:1.46}
+.mail-body p+p{margin-top:.4em}
+.mail-prompt{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px 14px;padding:clamp(8px,.9cqw,13px) clamp(11px,1.3cqw,18px);border:1px solid var(--line);border-radius:9px;background:var(--field);font-size:clamp(.86rem,1.2cqw,1.05rem);line-height:1.4}
+.mail-prompt strong{color:var(--wine)}
+.email-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:clamp(12px,2.1cqw,30px);flex:1;align-content:center}
+.email-card{min-width:0;padding:clamp(16px,2.45cqw,34px);border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.email-card:last-child{background:#f4e8ed;border-color:#d7bcc8}
+.email-card h3{color:var(--wine);font-size:clamp(.96rem,1.5cqw,1.32rem);padding-bottom:clamp(8px,1cqw,14px);margin-bottom:clamp(10px,1.4cqw,20px);border-bottom:1px solid var(--line)}
+.email-card p,.email-card blockquote{font-size:clamp(1.08rem,2.05cqw,1.8rem);line-height:1.45;letter-spacing:-.025em}
+.email-card p+p,.email-card blockquote+p{margin-top:.55em}
+.note-example-slide .email-demo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.practice-slide .email-demo{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+.practice-steps{margin:0;padding-left:1.45em}
+.practice-steps li{padding-left:.3em;font-size:clamp(1.02rem,1.72cqw,1.5rem);line-height:1.36}
+.practice-steps li+li{margin-top:clamp(9px,1.1cqw,16px)}
+.practice-steps li::marker{font-weight:850;color:var(--wine)}
+.practice-preview{margin:0}
+.practice-preview div{display:grid;grid-template-columns:minmax(4.2em,31%) 1fr;gap:8px;padding-block:clamp(5px,.65cqw,9px);border-bottom:1px solid var(--line);font-size:clamp(.95rem,1.56cqw,1.35rem);line-height:1.35}
+.practice-preview div:last-child{border:0}
+.practice-preview dt{font-weight:850;color:var(--wine)}
+.note-preview{margin:0;white-space:pre-wrap;font:inherit;font-size:clamp(1rem,1.75cqw,1.55rem);line-height:1.55}
+.note-preview strong{display:inline;color:var(--ink)}
+.note-preview .note-origin{color:var(--wine)}
+.note-review{list-style:none;padding:0;margin:0;display:grid;gap:clamp(8px,1.1cqw,16px)}
+.note-review li{font-size:clamp(1rem,1.65cqw,1.45rem);line-height:1.4}
+.note-review strong{display:block;color:var(--wine);font-size:.87em}
+.email-actions{border-top:1px solid var(--line);padding-top:clamp(9px,1.1cqw,16px);margin:0}
+.email-actions .hint{margin:0;font-size:clamp(.9rem,1.35cqw,1.2rem)}
+.split,.compare,.evidence{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2cqw,28px);flex:1}
+.split>div:last-child{display:flex;flex-direction:column}
+.story,.compare section,.evidence details{border:1px solid var(--line);border-top:4px solid #c99aa8;border-radius:16px;background:var(--field);padding:clamp(14px,2.4cqw,34px)}
+.story,.compare section{display:flex;flex-direction:column;justify-content:center}
+.story{font-size:clamp(1.12rem,2.45cqw,2.2rem);line-height:1.39;font-weight:750}
+.story p+p{margin-top:16px}
+.quote{display:flex;flex-direction:column;justify-content:center;flex:1;background:var(--dark);color:#fff9f5;border-left:5px solid #da90a8;border-radius:16px;padding:clamp(16px,3cqw,43px);font-size:clamp(1.15rem,2.7cqw,2.45rem);line-height:1.4;letter-spacing:-.023em}
+.quote-label{color:#ffdee7;font-size:clamp(.87rem,1.47cqw,1.28rem);font-weight:850;margin-bottom:12px}
+.action{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.action button{background:var(--wine);color:white;border:1px solid var(--wine);border-radius:8px;min-height:43px;padding:7px 14px;font-weight:750}
+.action button:hover{background:var(--dark)}
+.feedback{font-size:.87rem;color:var(--wine);font-weight:700}
+.evidence{margin-top:14px;gap:12px;grid-auto-rows:1fr}
+.evidence details{padding:0;border-top-width:1px;align-content:center}
+.evidence details[open]{background:var(--soft);border-color:var(--edge)}
+.evidence summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:54px;cursor:pointer;list-style:none;font-size:clamp(1rem,2cqw,1.65rem);font-weight:830;padding:clamp(10px,1.55cqw,21px)}
+@media(min-width:761px){.evidence details:not([open]) summary{height:100%}}
+.evidence summary::-webkit-details-marker{display:none}
+.evidence summary::after{content:'+';font-size:1.35em;color:var(--wine)}
+.evidence details[open] summary::after{content:'−'}
+.evidence p{font-size:clamp(.98rem,1.54cqw,1.37rem);line-height:1.4;padding:0 clamp(10px,1.55cqw,21px) 14px;color:var(--muted)}
+.compare section+section{background:var(--soft);border-top-color:var(--wine)}
+.compare section p{font-size:clamp(1.04rem,1.98cqw,1.72rem);line-height:1.43;margin-top:13px;color:var(--muted)}
+.handoff{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:clamp(10px,1.4cqw,20px);flex:1}
+.handoff>.flow-arrow{align-self:center;display:grid;place-items:center;width:clamp(32px,3.9cqw,54px);aspect-ratio:1;border:1px solid var(--line);border-radius:50%;background:var(--field)}
+.handoff-card{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.3cqw,18px);border:1px solid var(--line);border-radius:16px;background:var(--field);padding:clamp(16px,2.35cqw,34px)}
+.handoff-card header{display:grid;gap:6px}
+.handoff-step{color:var(--wine);font-size:clamp(.88rem,1.26cqw,1.12rem);font-weight:850}
+.handoff-fields div{display:grid;grid-template-columns:minmax(6em,.7fr) 1fr;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding-block:clamp(7px,.85cqw,12px);font-size:clamp(.91rem,1.42cqw,1.26rem);line-height:1.35}
+.handoff-fields div:last-child{border-bottom:1px solid var(--line)}
+.handoff-fields dt{font-weight:800}
+.handoff-fields dd,.handoff-help{color:var(--muted)}
+.handoff-help{font-size:clamp(.9rem,1.35cqw,1.18rem);line-height:1.4}
+.handoff-chat{background:var(--dark);border-color:var(--dark);color:#fff9f5}
+.handoff-chat .handoff-step,.handoff-chat .handoff-help{color:#ffdee7}
+.handoff-chat blockquote{background:#fff3f4;color:var(--ink);border-radius:12px 12px 2px 12px;padding:clamp(12px,1.55cqw,22px);font-size:clamp(1.06rem,2cqw,1.8rem);font-weight:750;line-height:1.42}
+.handoff-check{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:clamp(12px,1.4cqw,20px);border-left:4px solid var(--wine);background:var(--soft);padding:clamp(10px,1.15cqw,16px) clamp(12px,1.55cqw,22px);font-size:clamp(.94rem,1.53cqw,1.35rem);line-height:1.4}
+.handoff-check strong{color:var(--wine)}
+@media(min-width:761px){.bottleneck-slide h2{font-size:clamp(2.4rem,4.5cqw,4.25rem)}}
+.bridge .lede{border-left:4px solid #de90aa;padding-left:17px;margin-top:0;font-size:clamp(1.17rem,2.25cqw,2rem)}
+.bottleneck-summary{display:grid;gap:clamp(12px,1.6cqw,24px)}
+.bottleneck-question{font-size:clamp(1rem,1.55cqw,1.35rem);line-height:1.45}
+.bottleneck-question strong{display:block;margin-bottom:4px}
+.bridge h2{font-size:clamp(2.4rem,6.05cqw,5.5rem);margin:0}
+textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--field);padding:7px 8px;line-height:1.32}
+.notes{position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);bottom:43px;background:#fff1eb;color:#31101a;border:1px solid var(--edge);border-left:4px solid var(--wine);border-radius:7px;padding:12px 15px;box-shadow:0 10px 35px #40162933;font-size:1rem;line-height:1.42}
+.notes strong{display:block;margin-bottom:3px}
+.nav{position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:6px;height:var(--rail);background:var(--frame);color:#fff9f3}
+.nav div,.jump{display:flex;align-items:center;gap:5px}
+.nav button{min-width:44px;min-height:42px;padding:3px 10px;border:1px solid #ab7186;border-radius:24px;background:#682640;color:white;font-size:.82rem;font-weight:780}
+.nav button:hover:not(:disabled),.nav button[aria-pressed=true]{background:var(--wine)}
+.jump{font-variant-numeric:tabular-nums;font-size:.83rem;white-space:nowrap}
+.jump input{width:3.3ch;text-align:center;border:1px solid #ab7186;border-radius:4px;background:#682640;color:white;padding:3px 0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.progress{position:fixed;bottom:0;left:0;height:3px;width:var(--progress,0%);background:#d692aa;z-index:6;pointer-events:none}
+@media(min-width:761px){
+ body{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+ main{width:min(100%,1600px,calc((100svh - var(--rail)) * 16 / 9))}
+ .slide{min-height:56.25cqw}
+}
+@media(min-width:761px) and (max-height:640px){
+ .slide{padding-top:16px;padding-bottom:12px}
+ .content{padding-bottom:12px}
+ h2{margin-bottom:12px}
+ .evidence{gap:8px}
+}
+@media(min-width:761px) and (max-height:780px){
+ .mail-exercise{gap:8px;padding-bottom:8px}
+ .mail-toolbar{padding-block:6px}
+ .mail-message{padding-block:9px}
+ .mail-body{padding-top:8px}
+ .mail-body p+p{margin-top:.24em}
+ .mail-prompt{padding-block:7px}
+ .mail-source-slide .email-actions{padding-top:7px}
+}
+@media(max-width:760px){
+ body{background:var(--paper)}
+ main{display:flex;flex-direction:column}
+ .slide{padding-top:17px;padding-bottom:15px}
+ .cover .content,.bridge .content,.split,.compare,.evidence{grid-template-columns:1fr;gap:11px}
+ .cover h1{font-size:clamp(2.25rem,9.2vw,3.8rem)}
+ .cover .lede{margin-top:9px}
+ .content{padding-top:11px}
+ .bridge h2{margin-bottom:5px}
+ .quote{border-radius:11px}
+ .story,.compare section,.handoff-card{border-radius:11px}
+ .handoff{grid-template-columns:1fr;gap:8px}
+ .handoff>.flow-arrow{justify-self:center}
+ .consult-demo,.email-demo,.note-example-slide .email-demo,.practice-slide .email-demo{grid-template-columns:1fr}
+ .email-demo{padding-bottom:12px}
+ .mail-prompt{grid-template-columns:1fr}
+ .record-flow{grid-template-columns:1fr;gap:6px;padding-block:10px}
+ .flow-inputs{grid-template-columns:1fr 1fr;gap:7px}
+ .flow-arrow .right{display:none}
+ .flow-arrow .down{display:inline}
+ .example-layout,.obs-layout{grid-template-columns:1fr;gap:13px}
+ .schedule{padding-block:14px 18px}
+ .schedule-phase{grid-template-columns:1fr;gap:10px;padding:12px}
+ .schedule-phase h3{display:flex;align-items:baseline;gap:8px}
+ .agenda li{grid-template-rows:auto 15px 1fr;row-gap:7px}
+ .agenda-marker::after{width:9px;height:9px}
+ .agenda time{font-size:.72rem}
+ .agenda p,.agenda li:last-child p{font-size:.79rem}
+ .notes{position:static;margin-bottom:10px}
+ .nav{order:-1;top:0;bottom:auto}
+ .nav button{min-height:44px;padding-inline:8px}
+ .progress{display:none}
+}
+.section-divider{--divider-accent:var(--wine)}
+.section-divider .content{justify-content:center}
+.section-divider h2{font-size:clamp(2.65rem,7.15cqw,6.3rem);margin-bottom:clamp(8px,1.2cqw,18px);max-width:100%}
+.section-divider .lede{margin:0;font-size:clamp(1.05rem,2.15cqw,1.9rem);max-width:33em}
+.section-divider .section-rule{width:clamp(40px,7cqw,96px);height:4px;margin-bottom:clamp(12px,2cqw,28px);background:var(--divider-accent)}
+.section-divider.whole-session{--divider-accent:#ffd4e0;background:var(--dark);color:#fff9f5}
+.whole-session .mast,.whole-session .lede{color:#ffdee7}
+.whole-session .footer{border-color:#a95a75}
+
+.detail-session{background:linear-gradient(115deg,var(--paper) 42%,#f0d9e2)}
+@media(max-width:760px){.section-divider .content{min-height:215px}}
+@media print{
+ .section-divider.whole-session{background:white;color:var(--ink);--divider-accent:var(--wine)}
+ .whole-session .mast,.whole-session .lede{color:var(--wine)}
+
+ .schedule-phase:last-child{--phase-bg:#f4e4e8;--phase-ink:#39121f;--phase-accent:#7b1c3c}
+ @page{size:landscape;margin:8mm}
+ body{display:block;min-height:0;background:white}
+ main{display:block;width:100%;max-width:none}
+ .slide,.slide[hidden]{display:block!important;min-height:0;break-after:page;padding:14px 30px}
+ .slide:last-of-type{break-after:auto}
+ .nav,.action,.notes,.progress{display:none!important}
+ .cover,.bridge{color:var(--ink);background:white}
+ .cover h1 span,.cover .lede,.bridge .lede,.cover .mast,.bridge .mast{color:var(--wine)}
+
+ .ci{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main id="deck">
+<section class="slide cover" id="s1" tabindex="-1" aria-labelledby="t1">
+ <header class="mast"><span class="ci">WONNYSLIDE</span><span>1주차</span></header>
+ <div class="content">
+  <div class="cover-copy"><h1 id="t1"><span>AI 실무</span><br>워크숍</h1><p class="lede">AI와 쓰는 업무 노트</p></div>
+  <div class="chat" aria-label="가상의 주문 전달 메시지">
+   <div class="chat-head"><div><strong>쇼핑몰 주문 확인</strong><small>가상 메시지</small></div></div>
+   <div class="chat-messages"><p>오늘 오전 쇼핑몰 주문, 공장에 발주 넣었나요?</p><p class="chat-typing" aria-hidden="true"><span></span><span></span><span></span></p><p class="chat-reply">네, 운영팀에서 발주 메시지 보냈어요.</p><p class="chat-followup">공장에서 받았다는 답도 왔나요?</p><p class="chat-typing chat-waiting" role="img" aria-label="답장 입력 중"><span></span><span></span><span></span></p></div>
+  </div>
+ </div>
+ <div class="footer" aria-hidden="true"></div>
+</section>
+<section class="slide" id="s2" tabindex="-1" aria-labelledby="t2">
+ <header class="mast"><span>1주차 : 수업 순서</span><time>18:30–21:30</time></header>
+ <div class="content"><h2 id="t2">180분 수업 시간표</h2>
+ <div class="schedule">
+ <section class="schedule-phase" aria-labelledby="phase-before">
+ <h3 id="phase-before"><span class="phase-label">전반부</span>지식공유 세션</h3>
+ <ol class="agenda" aria-label="휴식 전 수업 일정">
+  <li><time>18:30</time><span class="agenda-marker" aria-hidden="true"></span><p>이번 주 AI 트렌드 : 미니앱</p></li>
+  <li><time>18:45</time><span class="agenda-marker" aria-hidden="true"></span><p>지식공유 : 옵시디언 구축</p></li>
+  <li><time>19:45</time><span class="agenda-marker" aria-hidden="true"></span><p>휴식</p></li>
+ </ol>
+ </section>
+ <section class="schedule-phase" aria-labelledby="phase-after">
+ <h3 id="phase-after"><span class="phase-label">후반부</span>병목 해결 세션</h3>
+ <ol class="agenda" aria-label="휴식 후 수업 일정">
+  <li><time>20:00</time><span class="agenda-marker" aria-hidden="true"></span><p>실무 병목 파악</p></li>
+  <li><time>20:30</time><span class="agenda-marker" aria-hidden="true"></span><p>병목 해결 세션</p></li>
+  <li><time>21:30</time><span class="agenda-marker" aria-hidden="true"></span><p>종료</p></li>
+ </ol>
+ </section>
+ </div>
+ <p class="lede">오늘 가져갈 것: 이번 주 AI 트렌드, 나만의 옵시디언, 실무 병목 해결책</p></div>
+ <aside class="notes" hidden><strong>진행 메모</strong>20:00부터 실제 주문 한 건의 병목 확인. 20:30부터 다음 주문에 적용할 조치를 만들고 옵시디언에 저장.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide section-divider whole-session" id="s3" tabindex="-1" aria-labelledby="t3">
+ <header class="mast"><span>전반부</span><time>18:30–19:45</time></header>
+ <div class="content">
+  <span class="section-rule" aria-hidden="true"></span>
+  <h2 id="t3">지식공유 세션</h2>
+  <p class="lede">AI 미니앱 사례를 살펴보고, 옵시디언에 업무 정본 만들기</p>
+ </div>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide section-divider detail-session" id="s4" tabindex="-1" aria-labelledby="t4">
+ <header class="mast"><span>전반부 1</span><time>18:30–18:45</time></header>
+ <div class="content">
+  <span class="section-rule" aria-hidden="true"></span>
+  <h2 id="t4">이번 주 AI 트렌드 : 미니앱</h2>
+  <p class="lede">공유 범위와 업무 적용 사례</p>
+ </div>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s5" tabindex="-1" aria-labelledby="t5">
+ <header class="mast"><span>전반부 1 — 이번 주 AI 트렌드 : 미니앱</span><time>18:30–18:33</time></header>
+ <div class="content"><h2 id="t5">AI 에이전트에 맡길 일</h2>
+  <div class="example-layout">
+   <div class="example-copy"><h3>요청부터 결과 확인까지</h3><p>반복해서 처리하는 업무 한 가지를 선택.</p><p>요청에 필요한 정보와 사람이 확인할 결과를 짚기.</p></div>
+   <div class="example-gallery demo-gallery"><section><h3>요청</h3><p>이번 주 회의실 후보 세 곳 비교</p></section><section><h3>결과</h3><p>시간과 수용 인원을 나란히 확인</p></section></div>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>요청과 결과를 차례로 시연.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s6" tabindex="-1" aria-labelledby="t6">
+ <header class="mast"><span>전반부 1 — 이번 주 AI 트렌드 : 미니앱</span><time>18:33–18:37</time></header>
+ <div class="content"><h2 id="t6">공유된 미니앱 사용 범위</h2>
+  <div class="example-layout">
+   <div class="example-copy"><h3>받는 사람 기준으로 확인</h3><p>링크를 받았을 때 처음 보이는 화면 확인.</p><p>직접 입력할 수 있는지, 권한이나 로그인 조건이 있는지 확인.</p></div>
+   <div class="example-gallery demo-gallery"><section><h3>보기</h3><p>링크를 연 사람이 보는 화면</p></section><section><h3>입력</h3><p>날짜와 인원을 입력하는 화면</p></section></div>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>실제 화면을 넣을 때는 테스트 계정으로 양쪽 권한을 확인.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s7" tabindex="-1" aria-labelledby="t7">
+ <header class="mast"><span>전반부 1 — 이번 주 AI 트렌드 : 미니앱</span><time>18:37–18:45</time></header>
+ <div class="content"><h2 id="t7">우리 업무에 적용할 장면</h2>
+  <div class="example-layout">
+   <div class="example-copy"><h3>문의 접수 미니앱 예시</h3><p>고객이 상담을 요청할 때 필요한 정보를 한 화면에서 받는 예시.</p><p>담당자가 회신하기 전에 무엇을 확인해야 하는지 한 가지 선택.</p></div>
+   <div class="example-gallery demo-gallery"><section><h3>고객</h3><p>상담 주제와 희망 시간 입력</p></section><section><h3>담당자</h3><p>접수 내역을 확인해 일정 제안</p></section></div>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>참여자가 자신의 업무에서 같은 흐름을 찾도록 질문.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide section-divider detail-session" id="s8" tabindex="-1" aria-labelledby="t8">
+ <header class="mast"><span>전반부 2</span><time>18:45–19:45</time></header>
+ <div class="content">
+  <span class="section-rule" aria-hidden="true"></span>
+  <h2 id="t8">지식공유 : 옵시디언 구축</h2>
+  <p class="lede">업무 기록을 한곳에 모으고 정본으로 관리</p>
+ </div>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide comparison-slide" id="s9" tabindex="-1" aria-labelledby="t9">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>18:45–18:50</time></header>
+ <div class="content">
+  <h2 id="t9"><em>정본 한 장</em>으로 고객 요청 관리</h2>
+  <p class="consult-caption">가상 사례: 원두 3kg 주문에 2kg이 추가되고, 배송일이 3일 밀린 상황</p>
+  <div class="consult-demo workflow-compare">
+   <section class="consult-side" aria-labelledby="obs-before">
+    <p class="workflow-label">AS-IS: 구축 전</p>
+    <h3 id="obs-before">메일과 메시지에 흩어진 업무 기록</h3>
+    <ol class="workflow-steps">
+     <li>고객 요청은 메일에 기록</li>
+     <li>예정일과 확정일은 서로 다른 메시지에 기록</li>
+     <li>담당자가 바뀌면 최신 결정과 남은 일을 다시 확인</li>
+    </ol>
+   </section>
+   <section class="consult-side" aria-labelledby="obs-after">
+    <p class="workflow-label">TO-BE: 구축 후</p>
+    <h3 id="obs-after">같은 정본에 결정과 변경 이력 기록</h3>
+    <ol class="workflow-steps">
+     <li>고객 요청과 물류 원문을 정본에 연결</li>
+     <li>현재 결정은 17일 확정으로 갱신하고 14일 요청은 이력에 기록</li>
+     <li>다음 행동과 담당자를 함께 남겨 바로 인계</li>
+    </ol>
+   </section>
+  </div>
+  <p class="consult-check"><strong>정본을 만드는 이유:</strong> 에이전트가 정본을 읽으면 최신 결정과 출처를 함께 확인해, 무엇을 근거로 답했는지 밝힐 수 있음.</p>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>흩어진 정보가 정본 한 장에 어떻게 모이는지 비교. 배송일은 변경 이력의 예시. 첫 담당자 이후에도 현재 결정과 다음 행동을 찾을 수 있는지 함께 확인하고 폴더 구조로 이동.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s10" tabindex="-1" aria-labelledby="t10">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>18:50–18:53</time></header>
+ <div class="content">
+  <h2 id="t10">원본과 템플릿으로 정본 만들기</h2>
+  <p class="consult-caption">옵시디언에서 여는 작업 폴더: 워크숍</p>
+  <div class="record-flow" aria-label="원본을 연결하고 템플릿을 적용해 정본을 만든 뒤 다음 행동으로 이어지는 흐름">
+   <div class="flow-inputs">
+    <section class="flow-node"><h3>원본</h3><p>고객 메일과 물류 메시지</p><p><strong>정본에 링크로 연결</strong></p></section>
+    <section class="flow-node"><h3>템플릿</h3><p>근거, 결정, 다음 행동을 적는 빈 양식</p><p><strong>새 요청마다 삽입</strong></p></section>
+   </div>
+   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
+   <section class="flow-node flow-record"><h3>요청별 정본</h3><p><strong>현재 결정:</strong> 배송 12월 17일 확정</p><p><strong>변경 이력:</strong> 14일 요청에서 17일 확정</p><p><strong>다음 행동:</strong> 고객에게 17일로 회신</p></section>
+   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
+   <section class="flow-node flow-next"><h3>업무 이어받기</h3><p>다음 담당자나 AI가 정본을 열고 회신 가능</p></section>
+  </div>
+  <p class="consult-check"><strong>새 물류 메시지가 오면:</strong> 원문을 연결하고 같은 정본의 현재 결정과 변경 이력을 갱신.</p>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>왼쪽 원본은 근거, 템플릿은 쓰는 순서. 템플릿을 삽입하고 원본 링크를 넣은 뒤 현재 결정을 적는 모습을 실제 옵시디언에서 시연. 파일 목록에서 원본·정본·템플릿의 위치를 보여주기. 가상 고객 메일 사용.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s11" tabindex="-1" aria-labelledby="t11">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>18:53–18:57</time></header>
+ <div class="content">
+  <h2 id="t11">옵시디언 초기 세팅</h2>
+  <div class="record-flow" aria-label="볼트 열기, 폴더 세 개 만들기, 연습 원본 노트 준비">
+   <section class="flow-node">
+    <h3>1. 볼트 열기</h3>
+    <p>처음이면 볼트 관리에서 <strong>‘워크숍’</strong> 새 볼트 만들기.</p>
+    <p>이미 쓰는 볼트가 있다면 그 안에 ‘워크숍’ 폴더 만들기.</p>
+   </section>
+   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
+   <section class="flow-node flow-record">
+    <h3>2. 폴더 세 개 만들기</h3>
+    <p><strong>원본:</strong> 고객 메일과 물류 안내</p>
+    <p><strong>정본:</strong> 검토한 결정과 변경 이력</p>
+    <p><strong>템플릿:</strong> 다음에도 쓸 빈 양식</p>
+   </section>
+   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
+   <section class="flow-node flow-next">
+    <h3>3. 원본 노트 준비</h3>
+    <p>원본 폴더에 <strong>‘연습 원본 - 원두 주문 메일’</strong> 노트 만들기.</p>
+    <p>다음 장의 메일 세 통을 여기에 보관.</p>
+   </section>
+  </div>
+  <p class="consult-check"><strong>완료 기준:</strong> 왼쪽 파일 목록에 폴더 세 개와 원본 노트가 보이면 메일 실습 시작.</p>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>미리 설치된 옵시디언에서 시작. 왼쪽 하단의 볼트 메뉴에서 볼트 관리 열기. 기존 볼트를 쓰면 워크숍 폴더부터 만들기. 파일 목록에서 새 폴더를 만들고, 원본 폴더에서 새 노트 생성. 다음 장에서 메일을 원본 노트에 보관한 뒤 AI용 요청문 복사.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide case mail-source-slide" id="s12" tabindex="-1" aria-labelledby="t12">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>18:57–19:03</time></header>
+ <div class="content">
+  <h2 id="t12">고객 메일을 업무 노트로 바꾸기</h2>
+  <div class="mail-exercise">
+   <div class="order-mails" aria-label="날짜순 연습 메일 세 통">
+    <article class="mail-reading" id="order-mail-1" aria-labelledby="mail-title-1">
+  <div class="mail-toolbar"><time datetime="2026-12-07">12.07</time><span>최초 주문</span></div>
+  <div class="mail-message">
+   <h3 class="mail-subject" id="mail-title-1">원두 3kg 주문 요청</h3>
+   <div class="mail-sender"><strong>김민지 <small>&lt;minji@example.com&gt;</small></strong><br><small>받는 사람: 예시 운영팀</small></div>
+   <div class="mail-body">안녕하세요. 사무실에서 사용할 원두 <strong>3kg</strong>을 주문하려고 합니다.<br>배송은 <strong>12월 14일</strong>로 부탁드립니다.<br><br>감사합니다.<br>김민지 드림</div>
+  </div>
+ </article>
+    <div class="order-mail-updates"><article class="mail-reading" id="order-mail-2" aria-labelledby="mail-title-2">
+  <div class="mail-toolbar"><time datetime="2026-12-08">12.08</time><span>수량 변경</span></div>
+  <div class="mail-message">
+   <h3 class="mail-subject" id="mail-title-2">주문 수량 변경 요청</h3>
+   <div class="mail-sender"><strong>김민지 <small>&lt;minji@example.com&gt;</small></strong><br><small>받는 사람: 예시 운영팀</small></div>
+   <div class="mail-body">어제 주문한 3kg에 <strong>2kg을 추가</strong>해 주세요. 총 5kg 부탁드립니다.</div>
+  </div>
+ </article><article class="mail-reading" id="order-mail-3" aria-labelledby="mail-title-3">
+  <div class="mail-toolbar"><time datetime="2026-12-09">12.09</time><span>배송 일정 변경</span></div>
+  <div class="mail-message">
+   <h3 class="mail-subject" id="mail-title-3">물류센터 휴무에 따른 배송 변경</h3>
+   <div class="mail-sender"><strong>예시 물류팀</strong><br><small>받는 사람: 예시 운영팀</small></div>
+   <div class="mail-body">12월 14일 물류센터 휴무로 배송을 3일 연기합니다. <strong>12월 17일 배송 확정</strong>입니다.</div>
+  </div>
+ </article></div>
+   </div>
+   <div class="mail-prompt"><strong>AI에 붙여넣을 요청</strong><span id="first">12월 8일까지의 메일 두 통으로 정본 초안을 작성해줘. 12월 9일 메일은 정본 갱신 실습에 사용.</span></div>
+  </div>
+  <div class="action email-actions">
+   <button type="button" data-copy="order-mail-1 order-mail-2 order-mail-3">원본 메일 복사</button><button type="button" data-copy="order-mail-1 order-mail-2 order-mail-3 first">메일 3통과 요청 복사</button><span class="feedback" role="status"></span>
+   <p class="hint">원본 메일은 옵시디언에 저장. 메일과 요청은 AI 대화에 붙여넣기.</p>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>버튼으로 메일과 요청을 복사해 새 AI 대화에 붙여넣기. 12월 7일과 8일 메일에서 3kg 주문과 2kg 추가를 짚고, 9일 배송 안내는 갱신용으로 남긴 뒤, 생성된 초안을 다음 장에서 함께 확인.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide note-example-slide" id="s13" tabindex="-1" aria-labelledby="t13">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:03–19:10</time></header>
+ <div class="content">
+  <h2 id="t13">초안을 확인하고 옵시디언에 저장</h2>
+  <div class="email-demo">
+   <section class="email-card" aria-labelledby="note-example">
+    <h3 id="note-example">업무 노트 초안 예시</h3>
+    <pre class="note-preview" id="second"><strong># 원두 증량 요청</strong>
+<span class="note-origin">원본 링크: [[연습 원본 - 원두 주문 메일]]</span>
+<strong>확인한 사실:</strong> 3kg 주문 후 2kg 추가, 총 5kg
+<strong>미확인:</strong> 12월 14일 배송 가능 여부
+<strong>다음 행동:</strong> 물류 일정 확인 후 고객에게 회신</pre>
+   </section>
+   <section class="email-card" aria-labelledby="note-review">
+    <h3 id="note-review">저장 전 원문과 대조</h3>
+    <ol class="note-review">
+     <li><strong>수량</strong>최초 3kg에 2kg을 더해 총 5kg인지 확인</li>
+     <li><strong>배송일</strong>12월 14일은 고객 요청일로 기록</li>
+     <li><strong>저장 위치</strong>워크숍 정본 폴더에 새 노트 저장</li>
+    </ol>
+   </section>
+  </div>
+  <div class="action email-actions">
+   <button type="button" data-copy="second">노트 예시 복사</button><span class="feedback" role="status"></span>
+   <p class="hint">옵시디언에서 제목으로 다시 열어 원본 링크 확인.</p>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>9장에서 생성한 초안을 화면의 예시와 대조. 수량과 배송일 확인 후 정본 폴더에 저장. 노트에서 원본 링크를 열고, 제목으로도 다시 찾기.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s14" tabindex="-1" aria-labelledby="t14">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:10–19:20</time></header>
+ <div class="content"><h2 id="t14">한 번 만든 양식을 다음 노트에도</h2><div class="obs-layout"><div class="example-copy"><h3>템플릿 만들기</h3><p>설정의 핵심 플러그인에서 템플릿을 켜고 폴더 지정. 새 노트에서 템플릿 삽입.</p><p><a class="resource-link" href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener noreferrer">옵시디언 공식 도움말 ↗</a></p></div><div class="obs-panel"><h3>워크숍 업무 노트 양식</h3><pre id="obs-template">## 원본 링크
+
+## 확인한 사실
+
+## 미확인
+
+## 다음 행동
+- 담당자:
+- 시점:
+- 확인할 기록:</pre><div class="action"><button type="button" data-copy="obs-template">양식 복사</button><span class="feedback" role="status"></span></div></div></div></div>
+ <aside class="notes" hidden><strong>진행 메모</strong>템플릿을 저장하고 새 노트에 삽입하는 장면부터 시연. 템플릿을 직접 삽입한 뒤 원본 링크를 열어 확인.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide practice-slide" id="s15" tabindex="-1" aria-labelledby="t15">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:20–19:35</time></header>
+ <div class="content">
+  <h2 id="t15">실습 : 원두 증량 요청 정본 만들기</h2>
+  <div class="email-demo">
+   <section class="email-card" aria-labelledby="practice-do">
+    <h3 id="practice-do">옵시디언에서 할 일</h3>
+    <ol class="practice-steps">
+     <li>정본 폴더에 <strong>‘원두 증량 요청’</strong> 노트 만들기</li>
+     <li>템플릿을 넣고 완성 예시대로 채우기</li>
+     <li>노트를 닫고 제목으로 검색해 다시 열기</li>
+    </ol>
+   </section>
+   <section class="email-card" aria-labelledby="practice-result">
+    <h3 id="practice-result">완성 예시</h3>
+    <dl class="practice-preview">
+     <div><dt>원본 링크</dt><dd>연습 원본 - 원두 주문 메일</dd></div>
+     <div><dt>확인한 사실</dt><dd>3kg 주문 후 2kg 추가, 총 5kg</dd></div>
+     <div><dt>미확인</dt><dd>12월 14일 배송 가능 여부</dd></div>
+     <div><dt>다음 행동</dt><dd>물류 일정 확인 후 고객에게 회신</dd></div>
+    </dl>
+   </section>
+  </div>
+  <p class="consult-check"><strong>완료 기준:</strong> 제목으로 정본을 다시 찾고, 원본 링크를 눌러 고객 메일까지 열기.</p>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>세 단계를 직접 진행. ‘연습 원본 - 원두 주문 메일’을 링크 대상으로 선택하고 열리는지 확인. 다음 장에서 배송일이 확정됐다는 물류 메시지를 추가하고 이 정본을 갱신.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s16" tabindex="-1" aria-labelledby="t16">
+ <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>19:35–19:45</time></header>
+ <div class="content">
+  <h2 id="t16">배송일이 바뀌면 정본을 갱신</h2>
+  <div class="record-flow" aria-label="새 물류 메시지 확인, 정본 갱신, 근거를 담은 AI 답변">
+   <section class="flow-node">
+    <h3>물류 메시지 확인</h3>
+    <p><strong>12월 7일:</strong> 고객이 14일 배송 요청</p>
+    <p><strong>12월 9일:</strong> 물류센터 휴무로 17일 확정</p>
+   </section>
+   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
+   <section class="flow-node flow-record">
+    <h3>같은 정본 갱신</h3>
+    <p><strong>현재 결정:</strong> 총 5kg, 배송 12월 17일 확정</p>
+    <p><strong>변경 이력:</strong> 14일 요청 → 17일 확정</p>
+    <p><strong>근거:</strong> 12월 9일 물류 메일 연결</p>
+   </section>
+   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
+   <section class="flow-node flow-next">
+    <h3>AI가 근거와 함께 답변</h3>
+    <p>“배송은 12월 17일입니다. 근거는 정본에 연결된 12월 9일 물류 메일입니다.”</p>
+   </section>
+  </div>
+  <p class="consult-check"><strong>시연:</strong> 새 AI 대화에 갱신한 정본을 넣고 “첫 배송일과 근거는?”이라고 질문. 답변을 물류 원문과 대조.</p>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>12월 14일이 적힌 첫 주문과 17일이 적힌 물류 메일을 대조하고, 12월 9일에 정본을 직접 갱신하는 장면 시연. 새 대화에 갱신한 정본만 제공하고 화면의 질문을 붙여넣기. 배송일 12월 17일과 근거인 12월 9일 물류 메일을 함께 답하는지 확인. 정본에서 원문 링크를 열어 답변과 대조하고, 근거가 빠졌으면 미확인으로 남기도록 안내. 후반부 주문 확인 노트에도 같은 방식 적용. 19:45부터 15분 휴식.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide section-divider whole-session" id="s17" tabindex="-1" aria-labelledby="t17">
+ <header class="mast"><span>후반부</span><time>20:00–21:30</time></header>
+ <div class="content">
+  <span class="section-rule" aria-hidden="true"></span>
+  <h2 id="t17">병목 해결 세션</h2>
+  <p class="lede">실제 주문 한 건을 따라가고, 다음 주문에 적용할 조치 정하기</p>
+ </div>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide section-divider detail-session" id="s18" tabindex="-1" aria-labelledby="t18">
+ <header class="mast"><span>후반부 1</span><time>20:00–20:30</time></header>
+ <div class="content">
+  <span class="section-rule" aria-hidden="true"></span>
+  <h2 id="t18">실무 병목 파악</h2>
+  <p class="lede">AI 인터뷰로 주문이 어디까지 갔는지 확인</p>
+ </div>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide bridge bottleneck-slide" id="s19" tabindex="-1" aria-labelledby="t19">
+ <header class="mast"><span>후반부 1 — 실무 병목 파악</span><time>20:00–20:10</time></header>
+ <div class="content">
+  <div><h2 id="t19">온라인 쇼핑몰<br>주문 발주 누락</h2></div>
+  <div class="bottleneck-summary">
+   <p class="lede">가상 사례: 운영팀이 쇼핑몰 주문을 확인해 공장에 발주하는 과정에서 누락 발생.</p>
+   <p class="bottleneck-question"><strong>오늘 확인할 것</strong> 최근 주문 한 건은 어느 단계까지 갔고, 누가 처음 누락을 알아차렸나?</p>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>20:00–20:05 최근 누락 한 건. 처음 알아차린 사람, 시점, 화면 확인. 20:05–20:10 평소 주문 확인, 발주 전달, 공장 수신의 담당자와 채널 기록. 자료가 없으면 정상 주문 한 건과 가정한 단계로 연습.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s20" tabindex="-1" aria-labelledby="t20">
+ <header class="mast"><span>후반부 1 — 실무 병목 파악</span><time>20:10–20:30</time></header>
+ <div class="content"><h2 id="t20">AI 인터뷰로 병목 파악</h2>
+  <div class="obs-layout">
+   <figure class="thread-example">
+    <div class="demo-thread">
+     <h3>주문 확인 스레드</h3>
+     <p><strong>운영 담당</strong> 발주 요청을 보낸 기록이 있습니다.</p>
+     <p><strong>AI</strong> 공장에서 받았다는 답은 어디에 남나요?</p>
+    </div>
+    <figcaption>가상 메시지: 발송과 수신을 구분하는 첫 질문.</figcaption>
+   </figure>
+   <div class="obs-panel"><h3>코덱스 또는 헤르메스에 붙여넣기</h3><p id="interview-16">쇼핑몰 주문 한 건을 인터뷰해줘. 질문은 한 번에 하나씩 하고, 답을 들은 뒤 다음 질문으로 넘어가. 평소 흐름과 그날 기록을 비교해 주문 확인, 발주 발송, 공장 수신을 각각 확인해. 근거가 없으면 미확인으로 남겨. 마지막에 확인한 사실과 근거, 미확인 지점, 해결할 병목 하나를 마크다운 초안으로 써서 내게 확인받아.</p>
+    <div class="action"><button type="button" data-copy="interview-16">병목 인터뷰 요청 복사</button><span class="feedback" role="status"></span></div>
+   </div>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>가상의 스레드로 발주 메시지와 수신 답장이 어디에 각각 남는지 확인. 답을 확인하고 다음 장으로 이동.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide section-divider detail-session" id="s21" tabindex="-1" aria-labelledby="t21">
+ <header class="mast"><span>후반부 2</span><time>20:30–21:30</time></header>
+ <div class="content">
+  <span class="section-rule" aria-hidden="true"></span>
+  <h2 id="t21">병목 해결 세션</h2>
+  <p class="lede">다음 주문의 확인 기준을 정하고 주문 정본에 저장</p>
+ </div>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s22" tabindex="-1" aria-labelledby="t22">
+ <header class="mast"><span>후반부 2 — 병목 해결 세션</span><time>20:30–21:10</time></header>
+ <div class="content"><h2 id="t22">답변을 다음 주문의 조치로</h2>
+  <div class="obs-layout">
+   <div class="example-copy"><h3>같은 대화에서 해결 인터뷰</h3><p>다음 주문에서 누가, 언제, 어떤 기록을 볼지 하나씩 답변.</p><p>봇이 조치를 써주면 같은 주문에 대입해 누락을 알아차릴 시점을 확인.</p></div>
+   <div class="obs-panel"><h3>코덱스 또는 헤르메스에 붙여넣기</h3><p id="interview-17">앞에서 확인한 병목을 줄일 조치 하나를 정하도록 인터뷰해줘. 담당자, 확인 시점, 볼 기록, 확인이 안 될 때 할 일을 한 번에 하나씩 질문해. 같은 주문에 대입하면 언제 이상을 알아차릴 수 있을지 함께 점검해. 내가 확인하면 옵시디언에 붙여넣을 마크다운으로 정리해줘. 원본 위치, 확인한 사실, 미확인, 다음 행동과 확인 기준을 포함해줘.</p>
+    <div class="action"><button type="button" data-copy="interview-17">해결 인터뷰 요청 복사</button><span class="feedback" role="status"></span></div>
+   </div>
+  </div>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>봇 초안을 읽고 실제 담당자와 실행 가능 시점을 확인. 확인된 마크다운을 다음 장에서 저장.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<section class="slide" id="s23" tabindex="-1" aria-labelledby="t23">
+ <header class="mast"><span>후반부 2 — 병목 해결 세션</span><time>21:10–21:30</time></header>
+ <div class="content"><h2 id="t23">주문 정본 저장과 인계</h2>
+  <div class="handoff">
+   <section class="handoff-card">
+    <header><p class="handoff-step">1. 옵시디언에 저장</p><h3>쇼핑몰 주문 정본</h3></header>
+    <dl class="handoff-fields">
+     <div><dt>확인한 사실</dt><dd>발주 기록과 원본 위치</dd></div>
+     <div><dt>미확인</dt><dd>확인이 남은 항목</dd></div>
+     <div><dt>다음 행동</dt><dd>담당자·시점·확인할 기록</dd></div>
+    </dl>
+    <p class="handoff-help">봇이 작성한 최종 마크다운을 복사해 주문 노트에 붙여넣기.</p>
+   </section>
+   <div class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></div>
+   <section class="handoff-card handoff-chat">
+    <header><p class="handoff-step">2. 새 AI 대화에서 확인</p><h3>저장한 정본 한 장으로 인계</h3></header>
+    <blockquote>이 정본을 보고 알려줘. 다음 주문에서 누가, 언제, 어떤 기록을 확인해야 해?</blockquote>
+    <p class="handoff-help">새 대화에 정본만 전달. 답에 빠진 단서가 있으면 정본에 한 줄 보완.</p>
+   </section>
+  </div>
+  <p class="handoff-check"><strong>완료 기준</strong><span>AI 답변에서 담당자, 확인 시점, 볼 기록이 정본과 일치.</span></p>
+ </div>
+ <aside class="notes" hidden><strong>진행 메모</strong>옵시디언에 주문 노트 저장. 새 AI 대화에는 이 노트만 제공. 담당자와 다음 확인 지점을 정확히 찾아내는지 확인.</aside>
+ <footer class="footer"><span class="ci">WONNYSLIDE</span></footer>
+</section>
+<nav class="nav" id="controls" aria-label="발표 조작" hidden>
+ <div><button type="button" id="prev" aria-label="이전 슬라이드">←</button><form class="jump" id="jump"><input id="slide-number" type="text" inputmode="numeric" aria-label="이동할 슬라이드 번호"><span id="slide-total" aria-hidden="true"></span></form><span class="visually-hidden" id="counter" role="status"></span><button type="button" id="next" aria-label="다음 슬라이드">→</button></div>
+ <div><button type="button" id="notes" aria-pressed="false">진행 메모</button><button type="button" id="full" aria-pressed="false" hidden>전체 화면</button></div>
+</nav>
+<div class="progress" aria-hidden="true"></div>
+</main>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const byId = id => document.getElementById(id);
+const prev = byId('prev'), next = byId('next'), notes = byId('notes'), full = byId('full');
+let index = 0;
+let showNotes = false;
+function syncNotes() {
+  const active = slides[index].querySelector('.notes');
+  for (const panel of document.querySelectorAll('.notes')) panel.hidden = panel !== active || !showNotes;
+  notes.disabled = !active;
+  notes.setAttribute('aria-pressed', String(Boolean(active && showNotes)));
+}
+function show(target, focus = false) {
+  index = Math.max(0, Math.min(target, slides.length - 1));
+  slides.forEach((slide, i) => { slide.hidden = i !== index; });
+  prev.disabled = index === 0;
+  next.disabled = index === slides.length - 1;
+  byId('counter').textContent = (index + 1) + ' / ' + slides.length;
+  byId('slide-number').value = String(index + 1);
+  document.documentElement.style.setProperty('--progress', (index + 1) / slides.length * 100 + '%');
+  syncNotes();
+  if (focus) slides[index].focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, '', '#s' + (index + 1)); } catch {}
+}
+function fromHash() {
+  const match = location.hash.match(/^#s(\d+)$/);
+  return match ? Number(match[1]) - 1 : 0;
+}
+async function copy(text, button) {
+  const feedback = button.parentElement.querySelector('.feedback');
+  if (!text) { feedback.textContent = '복사할 내용 입력'; return; }
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.append(field);
+    field.select();
+    try { copied = document.execCommand('copy'); } catch {} finally { field.remove(); button.focus(); }
+  }
+  feedback.textContent = copied ? '복사 완료' : '브라우저에서 내용을 선택해 복사';
+}
+const slideNumber = byId('slide-number');
+slideNumber.maxLength = String(slides.length).length;
+byId('slide-total').textContent = '/ ' + slides.length;
+byId('jump').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = slideNumber.value.trim();
+  const number = Number(value);
+  if (!/^\d+$/.test(value) || number < 1 || number > slides.length) {
+    slideNumber.setCustomValidity('1부터 ' + slides.length + '까지 입력');
+    slideNumber.reportValidity();
+    return;
+  }
+  show(number - 1, true);
+});
+slideNumber.addEventListener('input', () => slideNumber.setCustomValidity(''));
+slideNumber.addEventListener('focus', () => slideNumber.select());
+slideNumber.addEventListener('blur', () => {
+  slideNumber.setCustomValidity('');
+  slideNumber.value = String(index + 1);
+});
+prev.addEventListener('click', () => show(index - 1, true));
+next.addEventListener('click', () => show(index + 1, true));
+notes.addEventListener('click', () => { showNotes = !showNotes; syncNotes(); });
+if (document.fullscreenEnabled) {
+  full.hidden = false;
+  full.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { full.textContent = '브라우저 전체 화면 사용'; }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const active = Boolean(document.fullscreenElement);
+    full.textContent = active ? '전체 화면 끝내기' : '전체 화면';
+    full.setAttribute('aria-pressed', String(active));
+  });
+}
+addEventListener('hashchange', () => show(fromHash(), true));
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented ||
+      event.target.closest?.('textarea, input, select, [contenteditable], summary')) return;
+  const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
+  if (Object.hasOwn(targets, event.key)) {
+    event.preventDefault();
+    show(targets[event.key], true);
+  }
+});
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', () => {
+  const parts = button.dataset.copy.split(' ').map(id => {
+    const element = byId(id);
+    const paragraphs = [...element.querySelectorAll('p')];
+    return paragraphs.length ? paragraphs.map(p => p.textContent.trim()).join('\n') : element.innerText.trim();
+  });
+  copy(parts.join('\n\n'), button);
+}));
+
+byId('controls').hidden = false;
+show(fromHash());
+</script>
+</body>
+</html>
