@@ -91,9 +91,6 @@ h3{font-size:clamp(1.2rem,2.35cqw,2.1rem);line-height:1.2;letter-spacing:-.035em
 .workflow-compare .consult-side{border:0;border-top:4px solid #cdbdbb;padding:clamp(14px,2.05cqw,29px);box-shadow:0 12px 32px #31101a14}
 .workflow-compare .consult-side:last-child{border-color:var(--wine);background:var(--soft)}
 .workflow-label{font-size:clamp(.84rem,1.45cqw,1.25rem);color:var(--wine);font-weight:850;margin-bottom:clamp(6px,1cqw,14px)}
-.workflow-compare .workflow-steps{padding:0 0 0 1.25em;margin-top:clamp(8px,1.1cqw,16px)}
-.workflow-steps{margin:0;padding:clamp(10px,1.3cqw,19px) clamp(15px,2.1cqw,29px) clamp(10px,1.3cqw,19px) clamp(33px,3.6cqw,50px);font-size:clamp(.96rem,1.6cqw,1.42rem);line-height:1.4}
-.workflow-steps li+li{margin-top:clamp(6px,.8cqw,12px)}
 .record-flow{display:grid;grid-template-columns:minmax(0,1fr) 2.7em minmax(0,1.18fr) 2.7em minmax(0,.9fr);gap:clamp(6px,.85cqw,12px);align-items:center;align-content:center;flex:1;padding-block:14px}
 .flow-inputs{display:grid;gap:clamp(8px,1cqw,15px)}
 .flow-node{min-width:0;padding:clamp(10px,1.4cqw,20px);border:1px solid var(--line);border-radius:12px;background:var(--field)}
@@ -329,6 +326,41 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
 
  .ci{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+/* Reusable flowcharts */
+.step-flow{--step-gap:24px;list-style:none;margin:0;padding:0;gap:var(--step-gap)}
+.step-flow>.flow-node{position:relative;display:grid;align-content:center}
+.step-flow>.flow-node+.flow-node::before,
+.step-flow>.flow-node+.flow-node::after{content:"";position:absolute;pointer-events:none}
+.step-flow>.flow-node+.flow-node::before{background:var(--wine)}
+.step-flow>.flow-node+.flow-node::after{width:7px;height:7px;border:solid var(--wine);border-width:0 2px 2px 0}
+.step-flow-vertical{display:grid;margin-top:clamp(10px,1.3cqw,18px)}
+.step-flow-vertical>.flow-node{text-align:center;font-size:clamp(.92rem,1.4cqw,1.24rem)}
+.step-flow-vertical>.flow-node+.flow-node::before{left:calc(50% - 1px);top:calc(-1 * var(--step-gap) - 1px);width:2px;height:calc(var(--step-gap) - 6px)}
+.step-flow-vertical>.flow-node+.flow-node::after{left:calc(50% - 4.5px);top:-12px;rotate:45deg}
+.step-flow-scroll{overflow-x:auto;padding-block:14px;margin-block:auto}
+.step-flow-scroll:focus-visible{outline:2px solid var(--wine);outline-offset:-2px}
+.step-flow-horizontal{display:flex;align-items:stretch}
+.step-flow-horizontal>.flow-node{flex:1 0 10rem}
+.step-flow-horizontal>.flow-node+.flow-node::before{left:calc(-1 * var(--step-gap) - 1px);top:calc(50% - 1px);width:calc(var(--step-gap) - 6px);height:2px}
+.step-flow-horizontal>.flow-node+.flow-node::after{left:-12px;top:calc(50% - 4.5px);rotate:-45deg}
+@media print{
+ .step-flow-scroll{overflow:visible}
+ .step-flow-horizontal>.flow-node{flex:1 0 0}
+}
+@media screen and (hover:hover) and (pointer:fine){
+ :is(.hover-card,.flow-node,.consult-side,.schedule-phase,.demo-gallery>section,.obs-panel,.mail-reading,.email-card,.story,.compare section,.evidence details,.handoff-card){
+  outline:1px solid transparent;
+  outline-offset:-1px;
+  transition:outline-color var(--card-hover-duration,150ms) ease,background-color var(--card-hover-duration,150ms) ease;
+ }
+ :is(.hover-card,.flow-node,.consult-side,.schedule-phase,.demo-gallery>section,.obs-panel,.mail-reading,.email-card,.story,.compare section,.evidence details,.handoff-card):hover{
+  outline-color:#b8788c;
+ }
+ :is(.hover-card,.flow-node:not(.flow-record,.flow-next)):hover{background-color:#faedf0}
+}
+@media (prefers-reduced-motion:reduce){
+ :root{--card-hover-duration:0s}
+}
 </style>
 </head>
 <body>
@@ -438,19 +470,19 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
    <section class="consult-side" aria-labelledby="obs-before">
     <p class="workflow-label">AS-IS: 구축 전</p>
     <h3 id="obs-before">메일과 메시지에 흩어진 업무 기록</h3>
-    <ol class="workflow-steps">
-     <li>고객 요청은 메일에 기록</li>
-     <li>예정일과 확정일은 서로 다른 메시지에 기록</li>
-     <li>담당자가 바뀌면 최신 결정과 남은 일을 다시 확인</li>
+    <ol class="step-flow step-flow-vertical" role="list">
+     <li class="flow-node">고객 요청은 메일에 기록</li>
+     <li class="flow-node">예정일과 확정일은 서로 다른 메시지에 기록</li>
+     <li class="flow-node">담당자가 바뀌면 최신 결정과 남은 일을 다시 확인</li>
     </ol>
    </section>
    <section class="consult-side" aria-labelledby="obs-after">
     <p class="workflow-label">TO-BE: 구축 후</p>
     <h3 id="obs-after">같은 정본에 결정과 변경 이력 기록</h3>
-    <ol class="workflow-steps">
-     <li>고객 요청과 물류 원문을 정본에 연결</li>
-     <li>현재 결정은 17일 확정으로 갱신하고 14일 요청은 이력에 기록</li>
-     <li>다음 행동과 담당자를 함께 남겨 바로 인계</li>
+    <ol class="step-flow step-flow-vertical" role="list">
+     <li class="flow-node">고객 요청과 물류 원문을 정본에 연결</li>
+     <li class="flow-node">현재 결정은 17일 확정으로 갱신하고 14일 요청은 이력에 기록</li>
+     <li class="flow-node">다음 행동과 담당자를 함께 남겨 바로 인계</li>
     </ol>
    </section>
   </div>
@@ -483,25 +515,21 @@ textarea{display:block;width:100%;resize:vertical;min-height:42px;border:1px sol
  <header class="mast"><span>전반부 2 — 지식공유 : 옵시디언 구축</span><time>18:53–18:57</time></header>
  <div class="content">
   <h2 id="t11">옵시디언 초기 세팅</h2>
-  <div class="record-flow arrival-sequence" aria-label="볼트 열기, 폴더 세 개 만들기, 연습 원본 노트 준비">
-   <section class="flow-node">
-    <h3>1. 볼트 열기</h3>
-    <p>처음이면 볼트 관리에서 <strong>‘워크숍’</strong> 새 볼트 만들기.</p>
-    <p>이미 쓰는 볼트가 있다면 그 안에 ‘워크숍’ 폴더 만들기.</p>
-   </section>
-   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
-   <section class="flow-node flow-record">
-    <h3>2. 폴더 세 개 만들기</h3>
-    <p><strong>원본:</strong> 고객 메일과 물류 안내</p>
-    <p><strong>정본:</strong> 검토한 결정과 변경 이력</p>
-    <p><strong>템플릿:</strong> 다음에도 쓸 빈 양식</p>
-   </section>
-   <span class="flow-arrow" aria-hidden="true"><span class="right">→</span><span class="down">↓</span></span>
-   <section class="flow-node flow-next">
-    <h3>3. 원본 노트 준비</h3>
-    <p>원본 폴더에 <strong>‘연습 원본 - 원두 주문 메일’</strong> 노트 만들기.</p>
-    <p>다음 장의 메일 세 통을 여기에 보관.</p>
-   </section>
+  <div class="step-flow-scroll" role="region" aria-label="옵시디언 초기 세팅 순서도" tabindex="0">
+   <ol class="step-flow step-flow-horizontal arrival-sequence" role="list">
+    <li class="flow-node">
+     <h3>볼트 열기</h3>
+     <p>‘워크숍’ 볼트를 새로 만들거나 기존 볼트에 ‘워크숍’ 폴더 만들기.</p>
+    </li>
+    <li class="flow-node flow-record">
+     <h3>폴더 세 개 만들기</h3>
+     <p>원본, 정본, 템플릿 폴더 만들기.</p>
+    </li>
+    <li class="flow-node flow-next">
+     <h3>원본 노트 준비</h3>
+     <p>원본 폴더에 ‘연습 원본 - 원두 주문 메일’ 노트 만들기.</p>
+    </li>
+   </ol>
   </div>
   <p class="consult-check"><strong>완료 기준:</strong> 왼쪽 파일 목록에 폴더 세 개와 원본 노트가 보이면 메일 실습 시작.</p>
  </div>
@@ -835,7 +863,7 @@ if (document.fullscreenEnabled) {
 addEventListener('hashchange', () => show(fromHash(), true));
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented ||
-      event.target.closest?.('textarea, input, select, [contenteditable], summary')) return;
+      event.target.closest?.('textarea, input, select, [contenteditable], summary, .step-flow-scroll')) return;
   const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
   if (Object.hasOwn(targets, event.key)) {
     event.preventDefault();
